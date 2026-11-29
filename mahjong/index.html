@@ -67,6 +67,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:900;margin:0;text-wrap:balance}
 .tier .tc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tier.on{border-color:var(--gold);background:var(--panel2)}
 .tier.on .tn{color:var(--gold)}
+.rnd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:min(920px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.rnd .rl{font-family:var(--serif);color:var(--gold);font-size:17px}
+.rnd .rbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .tdesc{color:var(--muted);font-size:13px;margin:10px 0 12px;text-align:center}
 .lay.done{border-color:#4f8f6a}
 .lay .ok{color:#8fe0a8}
@@ -144,6 +147,15 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--gold)}
     <h2>選擇版面</h2>
     <span class="sp"></span>
   </div>
+  <div class="rnd">
+    <span class="rl">🎲 隨機一局</span>
+    <div class="rbtns">
+      <button class="icon" data-r="all">全部難度</button>
+      <button class="icon" data-r="easy">簡單</button>
+      <button class="icon" data-r="normal">普通</button>
+      <button class="icon" data-r="hard">困難</button>
+    </div>
+  </div>
   <div class="tiers" id="tiers"></div>
   <div class="tdesc" id="tDesc"></div>
   <div class="lays" id="lays"></div>
@@ -203,8 +215,9 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--gold)}
   <div class="row"><label>可配對數量</label><div class="seg" id="stPairs"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div></div>
   <div class="row"><label>花牌圖案</label><div class="seg" id="stSameF"><button data-v="0">梅蘭竹菊</button><button data-v="1">四張相同</button></div></div>
   <div class="row"><label>季節牌圖案</label><div class="seg" id="stSameX"><button data-v="0">春夏秋冬</button><button data-v="1">四張相同</button></div></div>
+  <div class="row"><label>完成度顯示</label><div class="seg" id="stProg"><button data-v="1">顯示</button><button data-v="0">隱藏</button></div></div>
   <div class="row"><label>桌布顏色</label><div class="seg" id="stFelt"><button data-v="green">墨綠</button><button data-v="blue">深藍</button><button data-v="red">酒紅</button></div></div>
-  <p class="note">「危險配對」：電腦會把「現在可以消、但消了就會走進死局」的牌用紅色虛線框和 ✕ 標出來。先點其中一張，會只把跟它配了會死局的那張標紅。消掉別的牌讓局面改變後，不再危險的標示會自動消失。「標示並擋下」會直接不讓你消那一對。<br>「花牌圖案／季節牌圖案」選「四張相同」後，同一組的四張會畫成一樣的圖，一眼就看得出能配；規則不變。<br>「標示」會讓被擋住、暫時不能點的牌顏色變暗，比較好找。想要挑戰可以關掉。<br>「走進死局時」：每消一對，電腦會在背景試解剩下的牌。一旦確定這局已經不可能消光（就算還有牌能配），「自動退回」會直接把牌退回到最後一步還解得開的狀態；「只提醒」會跳出提醒讓你自己決定。</p>
+  <p class="note">「完成度顯示」：隱藏後，封面、難度和版面卡片上都不會出現過關數、打勾和最佳紀錄。紀錄只存在這個瀏覽器裡，換瀏覽器會重新計算。<br>「危險配對」：電腦會把「現在可以消、但消了就會走進死局」的牌用紅色虛線框和 ✕ 標出來。先點其中一張，會只把跟它配了會死局的那張標紅。消掉別的牌讓局面改變後，不再危險的標示會自動消失。「標示並擋下」會直接不讓你消那一對。<br>「花牌圖案／季節牌圖案」選「四張相同」後，同一組的四張會畫成一樣的圖，一眼就看得出能配；規則不變。<br>「標示」會讓被擋住、暫時不能點的牌顏色變暗，比較好找。想要挑戰可以關掉。<br>「走進死局時」：每消一對，電腦會在背景試解剩下的牌。一旦確定這局已經不可能消光（就算還有牌能配），「自動退回」會直接把牌退回到最後一步還解得開的狀態；「只提醒」會跳出提醒讓你自己決定。</p>
   <div class="foot"><button class="btn" id="stClose">完成</button></div>
 </div></div>
 
@@ -225,6 +238,11 @@ input[type=range]{flex:1;min-width:120px;accent-color:var(--gold)}
   <div class="tgroup" id="hgSeason"></div>
   <div class="sect">全部的牌</div>
   <div class="tgroup" id="hgAll"></div>
+  <div class="sect">選版面</div>
+  <ul>
+    <li>按「遊戲開始」後，先選難度再選版面。</li>
+    <li><b>🎲 隨機一局</b>：可以從全部難度隨機抽，也可以只從簡單、普通或困難裡抽。過關後按「再隨機一局」會用同樣的範圍再抽一次，不會連續抽到同一個。</li>
+  </ul>
   <div class="sect">小幫手</div>
   <ul>
     <li><b>提示</b>：閃出一對可以消的牌。再按一次會換另一對。</li>
@@ -279,7 +297,7 @@ const store = {
 };
 
 /* ===================== 設定 ===================== */
-const S = Object.assign({ music:50, sfx:70, free:1, pairs:1, felt:'green', dead:2, sameF:0, sameX:0, warn:1 }, store.get('settings',{}));
+const S = Object.assign({ music:50, sfx:70, free:1, pairs:1, felt:'green', dead:2, sameF:0, sameX:0, warn:1, prog:1 }, store.get('settings',{}));
 const FELTS = { green:['#16564a','#0f3b33','#0a2621'], blue:['#1d4370','#122c4d','#0a1a30'], red:['#6a2232','#4a1622','#2a0c13'] };
 function applyFelt(){
   const f=FELTS[S.felt]||FELTS.green;
@@ -484,8 +502,19 @@ function makePairs(n){
   return out;
 }
 
+function pickRandom(tierId){
+  let list=LAYOUTS.filter(L=>tierId==='all'||tierOf(L).id===tierId);
+  if(list.length>1 && G.layout) list=list.filter(L=>L!==G.layout);
+  return list[rnd(list.length)];
+}
+function startRandom(tierId){
+  const L=pickRandom(tierId); if(!L) return;
+  unlockAudio(); startGame(L,false); G.random=tierId;
+  const tn = tierId==='all' ? '全部難度' : CFG.tiers.find(t=>t.id===tierId).name;
+  toast(`隨機（${tn}）：${L.name}・${tierOf(L).name}`);
+}
 function startGame(layout, same){
-  G.layout=layout;
+  G.layout=layout; G.random=null;
   if(!same){
     // 依畫面方向決定要不要轉 90 度
     const a=fitScale(buildPositions(layout,false)), b=fitScale(buildPositions(layout,true));
@@ -786,7 +815,8 @@ function win(){
     <div>提示／洗牌／復原</div><div>${G.hints}／${G.shuffles}／${G.undos}</div>
     <div>走進死局被退回</div><div>${G.autoBacks||0} 次</div>
     <div class="big">總分</div><div class="big">${total}</div>`;
-  $('winRec').textContent = rec ? [nr.time?'最快紀錄！':'', nr.score?'最高分！':''].filter(Boolean).join('　') : '第一次過關！';
+  $('winRec').textContent = !S.prog ? '' : rec ? [nr.time?'最快紀錄！':'', nr.score?'最高分！':''].filter(Boolean).join('　') : '第一次過關！';
+  $('wNew').textContent = G.random ? '再隨機一局' : '再來一副';
   sfx('win');
   setTimeout(()=>{ if(G.state==='won') $('ovWin').classList.add('on'); }, 900);
   // 慶祝：彈出牌面
@@ -980,7 +1010,7 @@ function syncSettingsUI(){
   $('stMusic').value=S.music; $('stMusicV').textContent=S.music;
   $('stSfx').value=S.sfx; $('stSfxV').textContent=S.sfx;
   const seg=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
-  seg('stFree',S.free); seg('stDead',S.dead); seg('stPairs',S.pairs); seg('stFelt',S.felt); seg('stSameF',S.sameF); seg('stWarn',S.warn); seg('stSameX',S.sameX);
+  seg('stFree',S.free); seg('stDead',S.dead); seg('stPairs',S.pairs); seg('stFelt',S.felt); seg('stSameF',S.sameF); seg('stWarn',S.warn); seg('stProg',S.prog); seg('stSameX',S.sameX);
 }
 $('stMusic').oninput=e=>{ S.music=+e.target.value; $('stMusicV').textContent=S.music; if(curMusic) curMusic.volume=S.music/100; };
 $('stSfx').oninput=e=>{ S.sfx=+e.target.value; $('stSfxV').textContent=S.sfx; };
@@ -988,6 +1018,7 @@ $('stSfx').onchange=()=>{ unlockAudio(); sfx('click'); };
 $('stFree').onclick=e=>{ if(e.target.dataset.v){ S.free=+e.target.dataset.v; syncSettingsUI(); } };
 $('stDead').onclick=e=>{ if(e.target.dataset.v){ S.dead=+e.target.dataset.v; syncSettingsUI(); if(G.tiles.length){ const inf=G.info[G.hist.length]; if(S.dead===2&&inf&&inf.s===0&&G.state!=='menu') G.pendingBack=true; checkStuck(); } } };
 $('stPairs').onclick=e=>{ if(e.target.dataset.v){ S.pairs=+e.target.dataset.v; syncSettingsUI(); if(G.tiles.length) updateHud(); } };
+$('stProg').onclick=e=>{ if(e.target.dataset.v){ S.prog=+e.target.dataset.v; syncSettingsUI(); buildCover(); if($('menu').classList.contains('on')) buildMenu(); } };
 $('stWarn').onclick=e=>{ if(e.target.dataset.v){ S.warn=+e.target.dataset.v; syncSettingsUI(); if(G.tiles.length && G.state!=='menu') analyze(); } };
 $('stSameF').onclick=e=>{ if(e.target.dataset.v){ S.sameF=+e.target.dataset.v; syncSettingsUI(); buildMenuTiles(); buildHelp(); } };
 $('stSameX').onclick=e=>{ if(e.target.dataset.v){ S.sameX=+e.target.dataset.v; syncSettingsUI(); buildMenuTiles(); buildHelp(); } };
@@ -1000,7 +1031,7 @@ function tierOf(L){ const T=CFG.tiers; for(const t of T) if(L.count<=t.max) retu
 let curTier=store.get('tier', CFG.tiers[0].id);
 function buildCover(){
   const done=LAYOUTS.filter(L=>store.get('best_'+L.id,null)).length;
-  $('cProg').textContent=`共 ${LAYOUTS.length} 個版面 · 已過關 ${done} 個`;
+  $('cProg').textContent = S.prog ? `共 ${LAYOUTS.length} 個版面 · 已過關 ${done} 個` : `共 ${LAYOUTS.length} 個版面`;
 }
 function buildMenu(){
   if(!CFG.tiers.some(t=>t.id===curTier)) curTier=CFG.tiers[0].id;
@@ -1008,7 +1039,7 @@ function buildMenu(){
   CFG.tiers.forEach(t=>{
     const list=LAYOUTS.filter(L=>tierOf(L)===t), done=list.filter(L=>store.get('best_'+L.id,null)).length;
     const b=document.createElement('button'); b.className='tier'+(t.id===curTier?' on':'');
-    b.innerHTML=`<span class="tn">${t.name}</span><span class="tc">過關 ${done} / ${list.length}</span>`;
+    b.innerHTML=`<span class="tn">${t.name}</span><span class="tc">${S.prog?`過關 ${done} / ${list.length}`:`${list.length} 個版面`}</span>`;
     b.onclick=()=>{ curTier=t.id; store.set('tier',curTier); sfx('click'); buildMenu(); };
     tb.appendChild(b);
   });
@@ -1017,9 +1048,9 @@ function buildMenu(){
   const box=$('lays'); box.innerHTML='';
   LAYOUTS.filter(L=>tierOf(L)===tier).forEach(L=>{
     const P=buildPositions(L,false), rec=store.get('best_'+L.id,null);
-    const b=document.createElement('button'); b.className='lay'+(rec?' done':'');
+    const b=document.createElement('button'); b.className='lay'+(rec&&S.prog?' done':'');
     b.innerHTML=`<canvas></canvas><div class="nm">${L.name}<span class="lv">${tier.name}</span></div>
-      <div class="ds">${L.count} 張 · ${L.levels} 層${rec?` · <span class="ok">✓</span> 最快 ${fmtTime(rec.time)} · 最高 ${rec.score} 分`:' · 還沒過關'}</div>`;
+      <div class="ds">${L.count} 張 · ${L.levels} 層${!S.prog?'':rec?` · <span class="ok">✓</span> 最快 ${fmtTime(rec.time)} · 最高 ${rec.score} 分`:' · 還沒過關'}</div>`;
     b.onclick=()=>{ unlockAudio(); startGame(L,false); };
     box.appendChild(b);
     requestAnimationFrame(()=>drawPreview(b.querySelector('canvas'),P));
@@ -1097,7 +1128,8 @@ $('pRetry').onclick=()=>{ $('ovPause').classList.remove('on'); startGame(G.layou
 $('pNew').onclick=()=>{ $('ovPause').classList.remove('on'); startGame(G.layout,false); };
 $('pMenu').onclick=toCover;
 $('pLays').onclick=toMenu;
-$('wNew').onclick=()=>{ $('ovWin').classList.remove('on'); startGame(G.layout,false); };
+$('wNew').onclick=()=>{ $('ovWin').classList.remove('on'); const r=G.random; if(r) startRandom(r); else startGame(G.layout,false); };
+document.querySelectorAll('.rnd [data-r]').forEach(b=>b.onclick=()=>startRandom(b.dataset.r));
 $('wRetry').onclick=()=>{ $('ovWin').classList.remove('on'); startGame(G.layout,true); };
 $('wMenu').onclick=toMenu;
 document.addEventListener('keydown',e=>{
