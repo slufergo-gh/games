@@ -291,7 +291,8 @@ body.dark .gtop .ttl,body.dark .shead h2{color:#ffc2d4}
 </div></div>
 
 <audio id="mMenu" src="assets/audio/menu.mp3" loop preload="auto"></audio>
-<audio id="mPlay" src="assets/audio/play.mp3" loop preload="auto"></audio>
+<audio id="mPlay" src="assets/audio/play.mp3" preload="auto"></audio>
+<audio id="mPlay2" src="assets/audio/play2.mp3" preload="auto"></audio>
 
 <script src="config.js"></script>
 <script src="layouts.js"></script>
@@ -956,8 +957,16 @@ function sfx(name,arg){
   else if(name==='win'){ [523,659,784,1046,1318].forEach((f,i)=>tone(t+i*.12,f,.6,.16,'triangle')); }
 }
 let curMusic=null;
+// 遊戲中音樂：每局隨機挑一首，播完自動換另一首
+const PLAYLIST=[$('mPlay'),$('mPlay2')];
+PLAYLIST.forEach(a=>a.addEventListener('ended',()=>{
+  if(curMusic!==a) return;
+  const others=PLAYLIST.filter(x=>x!==a), n=others[rnd(others.length)];
+  curMusic=n; if(!S.musicOn) return;
+  n.volume=S.music/100; n.currentTime=0; n.play().catch(()=>{});
+}));
 function playMusic(which){
-  const m = which==='menu'?$('mMenu'):which==='play'?$('mPlay'):null;
+  const m = which==='menu'?$('mMenu'):which==='play'?PLAYLIST[rnd(PLAYLIST.length)]:null;
   if(curMusic && curMusic!==m){ curMusic.pause(); }
   curMusic=m;
   if(!m) return;
